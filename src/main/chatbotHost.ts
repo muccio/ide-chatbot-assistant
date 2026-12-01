@@ -405,7 +405,8 @@ export class ChatbotHost {
     if (!this.mainWindow.isDestroyed()) {
       this.mainWindow.setAlwaysOnTop(enabled, 'floating');
       if (process.platform === 'darwin') {
-        this.mainWindow.setVisibleOnAllWorkspaces(enabled, { visibleOnFullScreen: true });
+        const showEverywhere = enabled && config.gui.visibleOnAllWorkspaces;
+        this.mainWindow.setVisibleOnAllWorkspaces(showEverywhere, { visibleOnFullScreen: true });
       }
     }
     this.callbacks.onConfig(config);
@@ -451,6 +452,34 @@ export class ChatbotHost {
     return config;
   }
 
+  setSidebarWidth(width: number): AppConfig {
+    const config = this.store.updateWindowSettings({ sidebarWidth: width });
+    this.updateBounds();
+    this.callbacks.onConfig(config);
+    return config;
+  }
+
+  updateGuiSettings(patch: Parameters<ConfigStore['updateGuiSettings']>[0]): AppConfig {
+    const config = this.store.updateGuiSettings(patch);
+    if (!this.mainWindow.isDestroyed() && process.platform === 'darwin') {
+      const showEverywhere = config.window.alwaysOnTop && config.gui.visibleOnAllWorkspaces;
+      this.mainWindow.setVisibleOnAllWorkspaces(showEverywhere, { visibleOnFullScreen: true });
+    }
+    this.callbacks.onConfig(config);
+    return config;
+  }
+
+  resetGuiSettings(): AppConfig {
+    const config = this.store.resetGuiSettings();
+    this.updateBounds();
+    if (!this.mainWindow.isDestroyed() && process.platform === 'darwin') {
+      const showEverywhere = config.window.alwaysOnTop && config.gui.visibleOnAllWorkspaces;
+      this.mainWindow.setVisibleOnAllWorkspaces(showEverywhere, { visibleOnFullScreen: true });
+    }
+    this.callbacks.onConfig(config);
+    return config;
+  }
+
   updateSessionSettings(patch: Partial<AppConfig['session']>): AppConfig {
     const prevProfile = this.activeProfileId;
     const prevUaMode = this.store.getConfig().session.userAgentMode;
@@ -458,6 +487,8 @@ export class ChatbotHost {
     this.clipboardWatcher.configure(
       config.session.clipboardPollingEnabled,
       config.session.clipboardPollIntervalMs,
+      config.session.maxClipboardHistory,
+      config.session.minClipboardChars,
     );
 
     if (config.session.profileId !== prevProfile) {

@@ -100,12 +100,17 @@ describe('ClipboardTracker', () => {
     expect(tracker.getLatestInput()?.text).toBe('function buggy() {}');
   });
 
-  it('caps history to maxEntries', () => {
-    const tracker = new ClipboardTracker(2);
-    tracker.ingestFromSystem('one');
-    tracker.ingestFromSystem('two');
-    tracker.ingestFromSystem('three');
-    expect(tracker.getHistory().map((e) => e.text)).toEqual(['three', 'two']);
+  it('caps history to maxEntries and enforces minLength filter', () => {
+    const tracker = new ClipboardTracker(2, 4);
+    expect(tracker.ingestFromSystem('ab')).toBeNull();
+    tracker.ingestFromSystem('one1');
+    tracker.ingestFromSystem('two2');
+    tracker.ingestFromSystem('three3');
+    expect(tracker.getHistory().map((e) => e.text)).toEqual(['three3', 'two2']);
+
+    tracker.setLimits(1, 2);
+    expect(tracker.getHistory()).toHaveLength(1);
+    expect(tracker.ingestFromSystem('xy')?.text).toBe('xy');
   });
 });
 

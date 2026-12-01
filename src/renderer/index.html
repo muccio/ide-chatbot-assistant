@@ -35,15 +35,17 @@
           <input id="opacity-slider" type="range" min="25" max="100" step="1" value="96" />
           <span id="opacity-value">96%</span>
         </label>
+        <button id="btn-settings" class="icon-btn" title="Impostazioni GUI &amp; Colori">⚙</button>
       </div>
     </header>
 
     <main id="workspace">
       <aside id="sidebar">
         <nav class="tabs">
-          <button class="tab-btn active" data-tab="clipboard">Clipboard IDE</button>
+          <button class="tab-btn active" data-tab="clipboard">Clipboard</button>
           <button class="tab-btn" data-tab="params">Parametri</button>
           <button class="tab-btn" data-tab="output">Output <span id="output-badge" class="badge">0</span></button>
+          <button class="tab-btn" data-tab="settings">Impostazioni</button>
         </nav>
 
         <!-- TAB 1: CLIPBOARD IDE -->
@@ -215,6 +217,114 @@
           </div>
           <p class="hint-text">I blocchi di codice generati dal chatbot vengono rilevati qui per copiarli con 1 click nell'IDE.</p>
           <div id="output-blocks-list" class="blocks-list"></div>
+        </section>
+
+        <!-- TAB 4: IMPOSTAZIONI GUI & APP -->
+        <section id="tab-settings" class="tab-panel">
+          <div class="section-header">
+            <span>Tema &amp; Colori GUI</span>
+            <button id="btn-reset-gui" class="link-btn">Ripristina Default</button>
+          </div>
+
+          <div class="field-group">
+            <label for="gui-theme-preset">Tema Rapido</label>
+            <select id="gui-theme-preset">
+              <option value="midnight">Midnight Dark (Default)</option>
+              <option value="vscode-dark">VS Code Dark+</option>
+              <option value="nord">Nord Frost</option>
+              <option value="dracula">Dracula</option>
+              <option value="light">Light Clean</option>
+              <option value="matrix">Matrix Terminal</option>
+              <option value="custom">Personalizzato</option>
+            </select>
+          </div>
+
+          <div class="color-grid">
+            <label class="color-item">
+              <span>Sfondo</span>
+              <input id="color-bg" type="color" value="#0f1117" />
+            </label>
+            <label class="color-item">
+              <span>Pannelli</span>
+              <input id="color-surface" type="color" value="#171a23" />
+            </label>
+            <label class="color-item">
+              <span>Controlli</span>
+              <input id="color-surface2" type="color" value="#1f2430" />
+            </label>
+            <label class="color-item">
+              <span>Bordi</span>
+              <input id="color-border" type="color" value="#2b3245" />
+            </label>
+            <label class="color-item">
+              <span>Testo</span>
+              <input id="color-text" type="color" value="#e6ebf5" />
+            </label>
+            <label class="color-item">
+              <span>Testo 2</span>
+              <input id="color-muted" type="color" value="#8b95ad" />
+            </label>
+            <label class="color-item">
+              <span>Accento</span>
+              <input id="color-accent" type="color" value="#4f8cff" />
+            </label>
+          </div>
+
+          <hr class="divider" />
+
+          <div class="section-header">
+            <span>Layout &amp; Tipografia</span>
+          </div>
+
+          <div class="field-group">
+            <label for="gui-sidebar-width">Larghezza Pannello (<span id="sidebar-width-label">360px</span>)</label>
+            <input id="gui-sidebar-width" type="range" min="260" max="520" step="10" value="360" />
+          </div>
+
+          <div class="row-2">
+            <div class="field-group">
+              <label for="gui-ui-font">Font UI (<span id="ui-font-label">12.5px</span>)</label>
+              <input id="gui-ui-font" type="range" min="11" max="15" step="0.5" value="12.5" />
+            </div>
+            <div class="field-group">
+              <label for="gui-code-font">Font Codice (<span id="code-font-label">11.5px</span>)</label>
+              <input id="gui-code-font" type="range" min="10" max="16" step="0.5" value="11.5" />
+            </div>
+          </div>
+
+          <label class="checkbox-row">
+            <input id="chk-all-workspaces" type="checkbox" />
+            <span>Flottante su tutti gli spazi/fullscreen (macOS)</span>
+          </label>
+
+          <hr class="divider" />
+
+          <div class="section-header">
+            <span>Motore Clipboard</span>
+          </div>
+
+          <div class="field-group">
+            <label for="settings-poll-ms">Intervallo Lettura Clipboard (<span id="poll-ms-label">350ms</span>)</label>
+            <input id="settings-poll-ms" type="range" min="150" max="2000" step="50" value="350" />
+          </div>
+
+          <div class="row-2">
+            <div class="field-group">
+              <label for="settings-min-chars">Min. caratteri copia</label>
+              <input id="settings-min-chars" type="number" min="0" max="500" value="1" />
+            </div>
+            <div class="field-group">
+              <label for="settings-max-history">Max cronologia</label>
+              <input id="settings-max-history" type="number" min="3" max="50" value="15" />
+            </div>
+          </div>
+
+          <hr class="divider" />
+
+          <div class="section-header">
+            <span>File Configurazione</span>
+          </div>
+          <input id="settings-config-path" type="text" readonly class="readonly-path" />
         </section>
       </aside>
 

@@ -96,6 +96,7 @@ export function registerIpcHandlers(
     clipboardHistory: clipboardWatcher.getHistory(),
     extractedCodeBlocks: host.getExtractedBlocks(),
     profiles: AVAILABLE_PROFILES,
+    configFilePath: store.getFilePath(),
   }));
 
   ipcMain.handle('nav:go', (_e, url: string, providerId?: string) => host.navigate(url, providerId));
@@ -126,6 +127,11 @@ export function registerIpcHandlers(
     host.setFullOpacityOnFocus(Boolean(enabled)),
   );
   ipcMain.handle('window:set-sidebar', (_e, open: boolean) => host.setSidebarOpen(Boolean(open)));
+  ipcMain.handle('window:set-sidebar-width', (_e, width: number) =>
+    host.setSidebarWidth(Number(width)),
+  );
+  ipcMain.handle('gui:update', (_e, patch) => host.updateGuiSettings(patch));
+  ipcMain.handle('gui:reset', () => host.resetGuiSettings());
 
   ipcMain.handle('presets:set-active', (_e, presetId: string) => {
     const updated = store.setActivePreset(presetId);

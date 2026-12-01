@@ -8,7 +8,7 @@ export type ClipboardChangeListener = (entry: ClipboardEntry, history: Clipboard
  * Polls the OS clipboard for code copied from external IDEs and manages safe app-to-clipboard writes.
  */
 export class ClipboardWatcher {
-  private readonly tracker = new ClipboardTracker(15);
+  private readonly tracker = new ClipboardTracker(15, 1);
   private timer: NodeJS.Timeout | null = null;
   private enabled = true;
   private intervalMs = 350;
@@ -21,7 +21,8 @@ export class ClipboardWatcher {
     };
   }
 
-  configure(enabled: boolean, intervalMs: number): void {
+  configure(enabled: boolean, intervalMs: number, maxHistory = 15, minChars = 1): void {
+    this.tracker.setLimits(maxHistory, minChars);
     const cleanInterval = Math.min(5000, Math.max(150, intervalMs));
     const needsRestart = this.enabled !== enabled || this.intervalMs !== cleanInterval;
     this.enabled = enabled;

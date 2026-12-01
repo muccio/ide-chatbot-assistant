@@ -1,6 +1,6 @@
 {
   "name": "ide-chatbot-assistant",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "Standalone floating LLM chatbot browser for macOS & Windows with IDE clipboard bridge, configurable operating parameters, always-on-top, and adjustable opacity.",
   "main": "dist/main/main.js",
   "author": "IDE Chatbot Assistant",
@@ -15,10 +15,10 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "icons": "node scripts/generate-icons.mjs",
-    "package:mac": "npm run icons && npm run build && electron-builder --mac --arm64 --x64",
-    "package:mac:dmg": "npm run icons && npm run build && electron-builder --mac dmg zip",
-    "package:win": "npm run icons && npm run build && electron-builder --win",
-    "package:dir": "npm run icons && npm run build && electron-builder --dir"
+    "package:mac": "npm run icons && npm run build && electron-builder --mac --arm64 --x64 --publish never",
+    "package:mac:dmg": "npm run icons && npm run build && electron-builder --mac dmg zip --publish never",
+    "package:win": "npm run icons && npm run build && electron-builder --win --publish never",
+    "package:dir": "npm run icons && npm run build && electron-builder --dir --publish never"
   },
   "build": {
     "appId": "com.idechatbot.assistant",

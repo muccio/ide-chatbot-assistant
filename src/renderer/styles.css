@@ -9,6 +9,9 @@
   --accent-hover: #6aa0ff;
   --success: #2ec27e;
   --danger: #e05d6f;
+  --sidebar-width: 360px;
+  --ui-font-size: 12.5px;
+  --code-font-size: 11.5px;
   --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
@@ -26,7 +29,7 @@ html, body {
   background: var(--bg);
   color: var(--text);
   font-family: var(--font-sans);
-  font-size: 12.5px;
+  font-size: var(--ui-font-size);
 }
 
 #app {
@@ -121,11 +124,11 @@ html, body {
   overflow: hidden;
 }
 
-/* SIDEBAR: exact 360px width matching sidebarWidth */
+/* SIDEBAR: dynamic width synced via --sidebar-width */
 #sidebar {
-  width: 360px;
-  min-width: 360px;
-  max-width: 360px;
+  width: var(--sidebar-width);
+  min-width: var(--sidebar-width);
+  max-width: var(--sidebar-width);
   background: var(--surface);
   border-right: 1px solid var(--border);
   display: flex;
@@ -139,7 +142,7 @@ html, body {
 
 #viewport-placeholder {
   flex: 1;
-  background: #0b0d12;
+  background: var(--bg);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -207,17 +210,18 @@ html, body {
   min-height: 165px;
   max-height: 240px;
   resize: vertical;
-  background: #0b0d12;
-  color: #dbe4ff;
+  background: var(--bg);
+  color: var(--text);
   border: 1px solid var(--border);
   border-radius: 6px;
   padding: 8px;
   font-family: var(--font-mono);
-  font-size: 11.5px;
+  font-size: var(--code-font-size);
   line-height: 1.45;
 }
 
 input[type="text"],
+input[type="number"],
 select,
 textarea {
   background: var(--surface-2);
@@ -226,11 +230,12 @@ textarea {
   border-radius: 6px;
   padding: 6px 8px;
   font-family: inherit;
-  font-size: 12px;
+  font-size: inherit;
   outline: none;
 }
 
 input[type="text"]:focus,
+input[type="number"]:focus,
 select:focus,
 textarea:focus {
   border-color: var(--accent);
@@ -434,7 +439,7 @@ button {
 }
 
 .block-card {
-  background: #0b0d12;
+  background: var(--bg);
   border: 1px solid var(--border);
   border-radius: 6px;
   overflow: hidden;
@@ -456,9 +461,43 @@ button {
   max-height: 150px;
   overflow: auto;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--code-font-size);
   line-height: 1.4;
-  color: #dbe4ff;
+  color: var(--text);
+}
+
+.color-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+}
+
+.color-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-size: 11.5px;
+  cursor: pointer;
+}
+
+.color-item input[type="color"] {
+  width: 28px;
+  height: 22px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.readonly-path {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--muted);
 }
 
 .badge {

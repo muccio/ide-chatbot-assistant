@@ -28,9 +28,29 @@ export interface SessionSettings {
   autoCopyGeneratedCode: boolean;
   clipboardPollingEnabled: boolean;
   clipboardPollIntervalMs: number;
+  minClipboardChars: number;
+  maxClipboardHistory: number;
   zoomFactor: number;
   userAgentMode: UserAgentMode;
   customUserAgent: string;
+}
+
+export interface GuiThemeColors {
+  presetName: string;
+  bg: string;
+  surface: string;
+  surface2: string;
+  border: string;
+  text: string;
+  muted: string;
+  accent: string;
+}
+
+export interface GuiSettings {
+  colors: GuiThemeColors;
+  uiFontSize: number;
+  codeFontSize: number;
+  visibleOnAllWorkspaces: boolean;
 }
 
 export interface WindowBounds {
@@ -57,6 +77,7 @@ export interface AppConfig {
   presets: OperatingPreset[];
   session: SessionSettings;
   window: WindowSettings;
+  gui: GuiSettings;
 }
 
 export interface ClipboardEntry {
@@ -114,6 +135,7 @@ export interface AppSnapshot {
   clipboardHistory: ClipboardEntry[];
   extractedCodeBlocks: ExtractedCodeBlock[];
   profiles: string[];
+  configFilePath: string;
 }
 
 export interface ToastPayload {
@@ -128,6 +150,10 @@ export interface InjectResult {
   error?: string;
 }
 
+export type GuiSettingsPatch = Omit<Partial<GuiSettings>, 'colors'> & {
+  colors?: Partial<GuiThemeColors>;
+};
+
 export interface AssistantAPI {
   getSnapshot: () => Promise<AppSnapshot>;
   navigate: (url: string, providerId?: string) => Promise<{ ok: boolean; url?: string; error?: string }>;
@@ -140,6 +166,9 @@ export interface AssistantAPI {
   setOpacity: (opacity: number) => Promise<AppConfig>;
   setFullOpacityOnFocus: (enabled: boolean) => Promise<AppConfig>;
   setSidebarOpen: (open: boolean) => Promise<AppConfig>;
+  setSidebarWidth: (width: number) => Promise<AppConfig>;
+  updateGuiSettings: (patch: GuiSettingsPatch) => Promise<AppConfig>;
+  resetGuiSettings: () => Promise<AppConfig>;
   setActivePreset: (presetId: string) => Promise<AppConfig>;
   upsertPreset: (preset: OperatingPreset) => Promise<AppConfig>;
   deletePreset: (presetId: string) => Promise<AppConfig>;

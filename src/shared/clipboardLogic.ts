@@ -8,13 +8,23 @@ function createEntryId(timestamp: number, length: number): string {
  * Tracks system clipboard changes from the user's IDE while ignoring writes performed by the app itself.
  */
 export class ClipboardTracker {
-  private readonly maxEntries: number;
+  private maxEntries: number;
+  private minLength: number;
   private history: ClipboardEntry[] = [];
   private lastSeenSystemText: string | null = null;
   private ignoredSelfWriteText: string | null = null;
 
-  constructor(maxEntries = 12) {
+  constructor(maxEntries = 15, minLength = 1) {
     this.maxEntries = Math.max(1, maxEntries);
+    this.minLength = Math.max(0, minLength);
+  }
+
+  setLimits(maxEntries: number, minLength: number): void {
+    this.maxEntries = Math.max(1, maxEntries);
+    this.minLength = Math.max(0, minLength);
+    if (this.history.length > this.maxEntries) {
+      this.history = this.history.slice(0, this.maxEntries);
+    }
   }
 
   /**
@@ -40,6 +50,11 @@ export class ClipboardTracker {
     }
 
     if (rawText === this.lastSeenSystemText) {
+      return null;
+    }
+
+    const trimmedLen = rawText.trim().length;
+    if (trimmedLen < this.minLength) {
       return null;
     }
 

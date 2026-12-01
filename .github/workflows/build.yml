@@ -40,3 +40,4 @@ jobs:
           name: windows-installer
           path: |
             release/*.exe
+            release/*.blockmap

@@ -119,6 +119,8 @@ function createWindow(): void {
   watcher.configure(
     config.session.clipboardPollingEnabled,
     config.session.clipboardPollIntervalMs,
+    config.session.maxClipboardHistory,
+    config.session.minClipboardChars,
   );
 
   const sendToRenderer = <T>(channel: string, payload: T) => {

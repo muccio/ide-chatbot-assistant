@@ -83,4 +83,40 @@ describe('ConfigStore', () => {
     const reloaded = new ConfigStore(filePath);
     expect(reloaded.getConfig().presets.some((p) => p.id === 'custom-rust')).toBe(true);
   });
+
+  it('persists and sanitizes GUI theme colors, typography, sidebar width, and resets cleanly', () => {
+    const dir = createTempDir();
+    const filePath = join(dir, 'config.json');
+    const store = new ConfigStore(filePath);
+
+    const updated = store.updateGuiSettings({
+      colors: {
+        presetName: 'custom',
+        bg: '#101010',
+        accent: 'not-a-color',
+      },
+      uiFontSize: 20,
+      codeFontSize: 8,
+      visibleOnAllWorkspaces: false,
+    });
+
+    expect(updated.gui.colors.bg).toBe('#101010');
+    expect(updated.gui.colors.accent).toBe('#4f8cff');
+    expect(updated.gui.uiFontSize).toBe(15);
+    expect(updated.gui.codeFontSize).toBe(10);
+    expect(updated.gui.visibleOnAllWorkspaces).toBe(false);
+
+    store.updateWindowSettings({ sidebarWidth: 999 });
+    expect(store.getConfig().window.sidebarWidth).toBe(520);
+
+    store.updateSessionSettings({ minClipboardChars: 12, maxClipboardHistory: 25 });
+    const reloaded = new ConfigStore(filePath);
+    expect(reloaded.getConfig().gui.colors.bg).toBe('#101010');
+    expect(reloaded.getConfig().session.minClipboardChars).toBe(12);
+    expect(reloaded.getConfig().session.maxClipboardHistory).toBe(25);
+
+    const reset = reloaded.resetGuiSettings();
+    expect(reset.gui.colors.presetName).toBe('midnight');
+    expect(reset.window.sidebarWidth).toBe(360);
+  });
 });

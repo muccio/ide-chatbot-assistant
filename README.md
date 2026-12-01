@@ -14,6 +14,7 @@ Applicazione desktop standalone per **macOS** e **Windows** che integra qualsias
   - Copia del codice in qualsiasi IDE (VS Code, Xcode, IntelliJ, Cursor, Neovim, ecc.): appare subito nel pannello **Clipboard IDE** con cronologia delle copie recenti.
   - I blocchi di codice generati dal chatbot vengono estratti nel pannello **Output** e copiabili in clipboard con 1 click (o automaticamente) senza sovrascrivere l'input dell'IDE.
 - **Always-on-Top & Trasparenza**: Pulsante rapido `Pin Top` e slider opacità `25%–100%` sempre visibili nella barra superiore.
+- **Pagina Impostazioni GUI & App (`⚙`)**: Personalizzazione completa dei colori dell'interfaccia (temi rapidi Midnight, VS Code Dark+, Nord, Dracula, Light, Matrix o colori custom), larghezza pannello laterale, dimensione font UI/codice, comportamento multi-spazio macOS e filtri clipboard (intervallo polling, lunghezza minima, max cronologia).
 
 ## Scorciatoie da tastiera
 

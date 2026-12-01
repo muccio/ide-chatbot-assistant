@@ -1,4 +1,4 @@
-import { AppConfig, ChatbotProvider, OperatingPreset } from './types';
+import { AppConfig, ChatbotProvider, GuiThemeColors, OperatingPreset } from './types';
 
 export const DEFAULT_PROVIDERS: ChatbotProvider[] = [
   { id: 'gemini', name: 'Google Gemini', url: 'https://gemini.google.com/app', builtIn: true },
@@ -60,6 +60,87 @@ export const DEFAULT_PRESETS: OperatingPreset[] = [
   },
 ];
 
+export const GUI_THEME_PRESETS: Record<string, { label: string; colors: GuiThemeColors }> = {
+  midnight: {
+    label: 'Midnight Dark (Default)',
+    colors: {
+      presetName: 'midnight',
+      bg: '#0f1117',
+      surface: '#171a23',
+      surface2: '#1f2430',
+      border: '#2b3245',
+      text: '#e6ebf5',
+      muted: '#8b95ad',
+      accent: '#4f8cff',
+    },
+  },
+  'vscode-dark': {
+    label: 'VS Code Dark+',
+    colors: {
+      presetName: 'vscode-dark',
+      bg: '#1e1e1e',
+      surface: '#252526',
+      surface2: '#2d2d30',
+      border: '#3e3e42',
+      text: '#d4d4d4',
+      muted: '#858585',
+      accent: '#007acc',
+    },
+  },
+  nord: {
+    label: 'Nord Frost',
+    colors: {
+      presetName: 'nord',
+      bg: '#2e3440',
+      surface: '#3b4252',
+      surface2: '#434c5e',
+      border: '#4c566a',
+      text: '#eceff4',
+      muted: '#a5b1c2',
+      accent: '#88c0d0',
+    },
+  },
+  dracula: {
+    label: 'Dracula',
+    colors: {
+      presetName: 'dracula',
+      bg: '#1e1f29',
+      surface: '#282a36',
+      surface2: '#343746',
+      border: '#44475a',
+      text: '#f8f8f2',
+      muted: '#9aa2c0',
+      accent: '#bd93f9',
+    },
+  },
+  light: {
+    label: 'Light Clean',
+    colors: {
+      presetName: 'light',
+      bg: '#f3f5f8',
+      surface: '#ffffff',
+      surface2: '#e9edf3',
+      border: '#cfd6e0',
+      text: '#1b2230',
+      muted: '#5a6578',
+      accent: '#2563eb',
+    },
+  },
+  matrix: {
+    label: 'Matrix Terminal',
+    colors: {
+      presetName: 'matrix',
+      bg: '#070d08',
+      surface: '#0c160e',
+      surface2: '#132216',
+      border: '#1e3a24',
+      text: '#c9f7d5',
+      muted: '#65a377',
+      accent: '#2ec27e',
+    },
+  },
+};
+
 export const DEFAULT_CONFIG: AppConfig = {
   activeProviderId: 'gemini',
   activeUrl: DEFAULT_PROVIDERS[0].url,
@@ -72,6 +153,8 @@ export const DEFAULT_CONFIG: AppConfig = {
     autoCopyGeneratedCode: false,
     clipboardPollingEnabled: true,
     clipboardPollIntervalMs: 350,
+    minClipboardChars: 1,
+    maxClipboardHistory: 15,
     zoomFactor: 1.0,
     userAgentMode: 'auto',
     customUserAgent: '',
@@ -86,6 +169,12 @@ export const DEFAULT_CONFIG: AppConfig = {
       width: 1280,
       height: 840,
     },
+  },
+  gui: {
+    colors: { ...GUI_THEME_PRESETS.midnight.colors },
+    uiFontSize: 12.5,
+    codeFontSize: 11.5,
+    visibleOnAllWorkspaces: true,
   },
 };
 

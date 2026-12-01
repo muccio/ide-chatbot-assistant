@@ -5,6 +5,8 @@ import { clampOpacity } from '../shared/layoutMath';
 import {
   AppConfig,
   ChatbotProvider,
+  GuiSettings,
+  GuiSettingsPatch,
   OperatingPreset,
   SessionSettings,
   WindowSettings,
@@ -15,8 +17,23 @@ function cloneDefaults(): AppConfig {
   return JSON.parse(JSON.stringify(DEFAULT_CONFIG)) as AppConfig;
 }
 
+function sanitizeHexColor(value: unknown, fallback: string): string {
+  if (typeof value === 'string' && /^#[0-9a-fA-F]{6}$/.test(value.trim())) {
+    return value.trim().toLowerCase();
+  }
+  return fallback;
+}
+
+function clampNumber(value: unknown, min: number, max: number, fallback: number): number {
+  const num = typeof value === 'number' ? value : Number(value);
+  if (!Number.isFinite(num)) {
+    return fallback;
+  }
+  return Math.min(max, Math.max(min, num));
+}
+
 /**
- * Persists application configuration, chatbot providers, operating presets, and window/session state as JSON.
+ * Persists application configuration, chatbot providers, operating presets, GUI theme, and window/session state as JSON.
  */
 export class ConfigStore {
   private readonly filePath: string;
@@ -50,6 +67,7 @@ export class ConfigStore {
         ...base.window,
         ...(parsed.window ?? {}),
         opacity: clampOpacity(parsed.window?.opacity ?? base.window.opacity),
+        sidebarWidth: Math.round(clampNumber(parsed.window?.sidebarWidth, 260, 520, base.window.sidebarWidth)),
         bounds: {
           ...base.window.bounds,
           ...(parsed.window?.bounds ?? {}),
@@ -59,6 +77,35 @@ export class ConfigStore {
       const mergedSession: SessionSettings = {
         ...base.session,
         ...(parsed.session ?? {}),
+        minClipboardChars: Math.round(
+          clampNumber(parsed.session?.minClipboardChars, 0, 500, base.session.minClipboardChars),
+        ),
+        maxClipboardHistory: Math.round(
+          clampNumber(parsed.session?.maxClipboardHistory, 3, 50, base.session.maxClipboardHistory),
+        ),
+      };
+
+      const rawColors = parsed.gui?.colors;
+      const mergedGui: GuiSettings = {
+        colors: {
+          presetName:
+            typeof rawColors?.presetName === 'string' && rawColors.presetName.trim()
+              ? rawColors.presetName.trim()
+              : base.gui.colors.presetName,
+          bg: sanitizeHexColor(rawColors?.bg, base.gui.colors.bg),
+          surface: sanitizeHexColor(rawColors?.surface, base.gui.colors.surface),
+          surface2: sanitizeHexColor(rawColors?.surface2, base.gui.colors.surface2),
+          border: sanitizeHexColor(rawColors?.border, base.gui.colors.border),
+          text: sanitizeHexColor(rawColors?.text, base.gui.colors.text),
+          muted: sanitizeHexColor(rawColors?.muted, base.gui.colors.muted),
+          accent: sanitizeHexColor(rawColors?.accent, base.gui.colors.accent),
+        },
+        uiFontSize: clampNumber(parsed.gui?.uiFontSize, 11, 15, base.gui.uiFontSize),
+        codeFontSize: clampNumber(parsed.gui?.codeFontSize, 10, 16, base.gui.codeFontSize),
+        visibleOnAllWorkspaces:
+          typeof parsed.gui?.visibleOnAllWorkspaces === 'boolean'
+            ? parsed.gui.visibleOnAllWorkspaces
+            : base.gui.visibleOnAllWorkspaces,
       };
 
       return {
@@ -69,6 +116,7 @@ export class ConfigStore {
         presets,
         session: mergedSession,
         window: mergedWindow,
+        gui: mergedGui,
       };
     } catch {
       return base;
@@ -78,6 +126,10 @@ export class ConfigStore {
   private save(): void {
     mkdirSync(dirname(this.filePath), { recursive: true });
     writeFileSync(this.filePath, JSON.stringify(this.config, null, 2), 'utf8');
+  }
+
+  getFilePath(): string {
+    return this.filePath;
   }
 
   getConfig(): AppConfig {
@@ -174,10 +226,15 @@ export class ConfigStore {
     this.config.session = {
       ...this.config.session,
       ...patch,
-      zoomFactor: Math.min(1.8, Math.max(0.6, patch.zoomFactor ?? this.config.session.zoomFactor)),
-      clipboardPollIntervalMs: Math.min(
-        5000,
-        Math.max(150, patch.clipboardPollIntervalMs ?? this.config.session.clipboardPollIntervalMs),
+      zoomFactor: clampNumber(patch.zoomFactor, 0.6, 1.8, this.config.session.zoomFactor),
+      clipboardPollIntervalMs: Math.round(
+        clampNumber(patch.clipboardPollIntervalMs, 150, 5000, this.config.session.clipboardPollIntervalMs),
+      ),
+      minClipboardChars: Math.round(
+        clampNumber(patch.minClipboardChars, 0, 500, this.config.session.minClipboardChars),
+      ),
+      maxClipboardHistory: Math.round(
+        clampNumber(patch.maxClipboardHistory, 3, 50, this.config.session.maxClipboardHistory),
       ),
     };
     this.save();
@@ -189,11 +246,53 @@ export class ConfigStore {
       ...this.config.window,
       ...patch,
       opacity: clampOpacity(patch.opacity ?? this.config.window.opacity),
+      sidebarWidth: Math.round(
+        clampNumber(patch.sidebarWidth, 260, 520, this.config.window.sidebarWidth),
+      ),
       bounds: {
         ...this.config.window.bounds,
         ...(patch.bounds ?? {}),
       },
     };
+    this.save();
+    return this.getConfig();
+  }
+
+  updateGuiSettings(patch: GuiSettingsPatch): AppConfig {
+    const prev = this.config.gui;
+    const nextColors = patch.colors
+      ? {
+          presetName:
+            typeof patch.colors.presetName === 'string' && patch.colors.presetName.trim()
+              ? patch.colors.presetName.trim()
+              : prev.colors.presetName,
+          bg: sanitizeHexColor(patch.colors.bg, prev.colors.bg),
+          surface: sanitizeHexColor(patch.colors.surface, prev.colors.surface),
+          surface2: sanitizeHexColor(patch.colors.surface2, prev.colors.surface2),
+          border: sanitizeHexColor(patch.colors.border, prev.colors.border),
+          text: sanitizeHexColor(patch.colors.text, prev.colors.text),
+          muted: sanitizeHexColor(patch.colors.muted, prev.colors.muted),
+          accent: sanitizeHexColor(patch.colors.accent, prev.colors.accent),
+        }
+      : prev.colors;
+
+    this.config.gui = {
+      colors: nextColors,
+      uiFontSize: clampNumber(patch.uiFontSize, 11, 15, prev.uiFontSize),
+      codeFontSize: clampNumber(patch.codeFontSize, 10, 16, prev.codeFontSize),
+      visibleOnAllWorkspaces:
+        typeof patch.visibleOnAllWorkspaces === 'boolean'
+          ? patch.visibleOnAllWorkspaces
+          : prev.visibleOnAllWorkspaces,
+    };
+    this.save();
+    return this.getConfig();
+  }
+
+  resetGuiSettings(): AppConfig {
+    const defaults = cloneDefaults();
+    this.config.gui = defaults.gui;
+    this.config.window.sidebarWidth = defaults.window.sidebarWidth;
     this.save();
     return this.getConfig();
   }
